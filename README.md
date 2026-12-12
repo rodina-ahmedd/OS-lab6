@@ -99,9 +99,10 @@ The provided test cases can be executed and compared with their expected outputs
 ```bash
 for input in testcases/*-input.txt
 do
-    t=${input%-input.txt}
+    t=${input#testcases/}
+    t=${t%-input.txt}
     echo "Testing $t"
-    diff -q "${t}-output.txt" <(./lab6 < "$input")
+    diff -q "testcases/${t}-output.txt" <(./lab6 < "$input")
 done
 ```
 
