@@ -6,7 +6,7 @@
 
 using namespace std;
 
-// information about each process
+//information about each process
 struct Process {
     string name;
     int arrivalTime;
@@ -14,11 +14,11 @@ struct Process {
     int priority;
 };
 
-// each timeline entry represents the process running at that time.
-// -1 means the CPU is idle.
+//each timeline entry represents the process running at that time.
+//-1 means the CPU is idle.
 using Timeline = vector<int>;
 
-// Scheduling algorithms
+//Scheduling algorithms
 Timeline FCFS(const vector<Process>& processes, int endTime);
 
 Timeline RR(const vector<Process>& processes, int quantum, int endTime);

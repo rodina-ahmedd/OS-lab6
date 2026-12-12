@@ -20,7 +20,7 @@ This program simulates and visualizes eight CPU scheduling algorithms:
 - C++17 support
 
 ### Compilation
-To compile the program, navigate to the project directory and run:
+Navigate to the project directory and run:
 
 ```bash
 make
@@ -28,22 +28,22 @@ make
 
 This generates an executable named `lab6`.
 
-To remove the executable, run:
+To remove the executable:
 
 ```bash
 make clean
 ```
 
 ### Running the Program
-The program reads its input from standard input.
 
-Run it using input redirection:
+The program reads input from standard input.
 
 ```bash
 ./lab6 < input.txt
 ```
 
 ### Input Format
+
 The input consists of:
 
 1. Output mode: `trace` or `stats`.
@@ -62,7 +62,21 @@ For algorithm 8 (Aging), each process is described using:
 - Arrival time
 - Initial priority
 
+### Scheduling Policy Numbers
+
+| Number | Algorithm | Parameter |
+|---|---|---|
+| 1 | FCFS | None |
+| 2 | RR | Quantum |
+| 3 | SPN | None |
+| 4 | SRT | None |
+| 5 | HRRN | None |
+| 6 | FB-1 | None |
+| 7 | FB-2i | None |
+| 8 | Aging | Quantum |
+
 ### Scheduling Policy Parameters
+
 Round Robin and Aging require a time quantum.
 
 Examples:
@@ -72,7 +86,23 @@ Examples:
 Multiple policies can be specified in the second input line, separated by commas.
 
 ### Output
+
 The program supports two output modes:
 
 - `trace`: Displays the execution timeline of each process. `*` represents a running process, while `.` represents a process waiting in the ready list.
 - `stats`: Displays scheduling statistics, including arrival time, service time, finish time, turnaround time, and normalized turnaround time.
+
+### Testing
+
+The provided test cases can be executed and compared with their expected outputs using:
+
+```bash
+for input in testcases/*-input.txt
+do
+    t=${input%-input.txt}
+    echo "Testing $t"
+    diff -q "${t}-output.txt" <(./lab6 < "$input")
+done
+```
+
+If no differences are reported, the actual output matches the expected output for the tested cases.
