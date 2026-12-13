@@ -226,38 +226,37 @@ Timeline HRRN(const vector<Process>& processes, int endTime){
 
 Timeline SRT(const vector<Process>& processes, int endTime){
 
-    // timeline nebda2 kol el wa2t idle (-1)
+    // create a timeline and initialize all time slots as idle
     Timeline timeline(endTime, -1);
 
-    // 3adad el processes
+    // get the number of processes
     int n = processes.size();
 
-    // Vector bakhazen fih el remaining time bta3 kol process
+    // store the remaining service time for each process
     vector<int> remaining(n);
 
-    // Fel awel el remaining time howa nafs el service time
+    // initially remaining time is equal to service time
     for (int i = 0; i < n; i++){
         remaining[i] = processes[i].serviceTime;
     }
 
-    // Benebda2 el simulation mn time 0
+    // start the simulation from time 0
     int currentTime = 0;
 
-    // Benefdal nehseb lehad ma newsal lel endTime
+    // continue until we reach the simulation end time
     while (currentTime < endTime){
 
-        // assume en mafish process ekhtarnaha lesa
+        // no process is selected at the beginning of each time unit
         int selectedProcess = -1;
 
-        // n3dy 3ala kol el processes 3ashan nekhtar the most suitable one
+        // check all processes to find the one with the shortest remaining time
         for (int i = 0; i < n; i++){
 
-            // El process lazm tkoun weslet w lesa makhalsetsh
+            // a process must have arrived and must not be finished
             if (processes[i].arrivalTime <= currentTime &&
                 remaining[i] > 0){
 
-                // law di awel process ready nekhtarha
-                // Aw law remaining beta3ha a2al men el process eli ekhtarnaha
+                // select the first available process or the one with less remaining time
                 if (selectedProcess == -1 ||
                     remaining[i] < remaining[selectedProcess]){
 
@@ -266,53 +265,53 @@ Timeline SRT(const vector<Process>& processes, int endTime){
             }
         }
 
-        // Law mafish ay process ready el CPU hayefdal idle
+        // if no process is ready the cpu stays idle
         if (selectedProcess == -1){
             currentTime++;
             continue;
         }
 
-        // n7ot index bta3 el process eli hateshtaghal fel timeline
+        // record the selected process in the timeline
         timeline[currentTime] = selectedProcess;
 
-        // el process eshtaghalet one time unit fa bna2as remaining wahed
+        // execute the process for one time unit
         remaining[selectedProcess]--;
 
-        // nrouh lel time eli ba3do
+        // move to the next time unit
         currentTime++;
     }
 
-    // bn-return el timeline ba3d ma el simulation tekhlas
+    // return the completed timeline
     return timeline;
 }
 
 
 Timeline FB1(const vector<Process>& processes, int endTime){
 
-    // timeline nebda2 kol el wa2t idle (-1)
+    // create a timeline and initialize all time slots as idle
     Timeline timeline(endTime, -1);
 
     int n = processes.size();
 
-    // remaining service time le kol process
+    // store the remaining service time for each process
     vector<int> remaining(n);
 
     for (int i = 0; i < n; i++){
         remaining[i] = processes[i].serviceTime;
     }
 
-    // queues bta3et el feedback scheduling
+    // create the feedback queues where lower queue numbers have higher priority
     vector<queue<int>> queues(endTime + 1);
 
     int nextArrival = 0;
 
-    // el process eli shghala delw2ty
+    // store the process currently using the cpu
     int currentProcess = -1;
     int currentQueue = 0;
 
     for (int currentTime = 0; currentTime < endTime; currentTime++){
 
-        // ndkhl el processes eli weslet
+        // add all processes that have arrived to the highest priority queue
         while (nextArrival < n &&
                processes[nextArrival].arrivalTime <= currentTime){
 
@@ -323,7 +322,7 @@ Timeline FB1(const vector<Process>& processes, int endTime){
             nextArrival++;
         }
 
-        // nshouf law fe ay process tanya waiting
+        // check if there is another process waiting in any queue
         bool anotherProcessWaiting = false;
 
         for (int q = 0; q < (int)queues.size(); q++){
@@ -333,16 +332,16 @@ Timeline FB1(const vector<Process>& processes, int endTime){
             }
         }
 
-        // law fe process waiting el current process bt-preempt
+        // if another process is waiting, move the current process to the next queue
         if (currentProcess != -1 && anotherProcessWaiting){
 
-            // el process btnzl queue wahda
+            // move the current process one level down
             queues[currentQueue + 1].push(currentProcess);
 
             currentProcess = -1;
         }
 
-        // law mafish process shghala nekhtar a3la priority queue
+        // if the cpu is free select a process from the highest priority non-empty queue
         if (currentProcess == -1){
 
             for (int q = 0; q < (int)queues.size(); q++){
@@ -359,16 +358,16 @@ Timeline FB1(const vector<Process>& processes, int endTime){
             }
         }
 
-        // law mafish process ready el CPU hayefdal idle
+        // if no process is ready the cpu stays idle
         if (currentProcess == -1){
             continue;
         }
 
-        // el process teshtghl one time unit
+        // execute the selected process for one time unit
         timeline[currentTime] = currentProcess;
         remaining[currentProcess]--;
 
-        // law el process khalaset, nfdy el current process
+        // if the process finishes release the cpu
         if (remaining[currentProcess] == 0){
             currentProcess = -1;
         }
@@ -380,18 +379,19 @@ Timeline FB1(const vector<Process>& processes, int endTime){
 
 Timeline FB2i(const vector<Process>& processes, int endTime){
 
+    // create a timeline and initialize all time slots as idle
     Timeline timeline(endTime, -1);
 
     int n = processes.size();
 
-    // Array betkhzn kam time unit ba2y le kol process 3shan tkhls(service time)
+    // store the remaining service time for each process
     vector<int> remaining(n);
 
     for (int i = 0; i < n; i++){
         remaining[i] = processes[i].serviceTime;
     }
 
-    // queues bta3et el feedback scheduling
+    // create the feedback queues where lower queue numbers have higher priority
     vector<queue<int>> queues(endTime + 1);
 
     int nextArrival = 0;
@@ -399,12 +399,12 @@ Timeline FB2i(const vector<Process>& processes, int endTime){
     int currentProcess = -1;
     int currentQueue = 0;
 
-    // 3adad el time units eli el process shghlhom fel queue
+    // count how many time units the current process has used in its queue
     int timeInQueue = 0;
 
     for (int currentTime = 0; currentTime < endTime; currentTime++){
 
-        // ndkhl el processes eli weslet Q0(higest priority)
+        // add newly arrived processes to the highest priority queue
         while (nextArrival < n &&
                processes[nextArrival].arrivalTime <= currentTime){
 
@@ -415,7 +415,7 @@ Timeline FB2i(const vector<Process>& processes, int endTime){
             nextArrival++;
         }
 
-        // nshouf law fe ay process tanya waiting
+        // check if another process is waiting in any queue
         bool anotherProcessWaiting = false;
 
         for (int q = 0; q < (int)queues.size(); q++){
@@ -425,26 +425,27 @@ Timeline FB2i(const vector<Process>& processes, int endTime){
             }
         }
 
-        // quantum bta3 el queue el haleya = 2^currentQueue
+        // calculate the quantum of the current queue using 2^currentQueue
         int quantum = 1;
 
         for (int i = 0; i < currentQueue; i++){
             quantum *= 2;
         }
 
-        // law el quantum khls w fe process tanya waiting preemption
+        // if the quantum expires and another process is waiting, move the current process down
         if (currentProcess != -1 &&
             timeInQueue >= quantum &&
             anotherProcessWaiting){
 
-            // el process betenzel queue wahda
+            // move the process to the next lower priority queue
             queues[currentQueue + 1].push(currentProcess);
-            // w bnfdy el current pocess
-            currentProcess = -1; 
+
+            // release the cpu and reset the time used in the queue
+            currentProcess = -1;
             timeInQueue = 0;
         }
 
-        // law mafish process shghala nekhtar a3la priority queue
+        // if the cpu is free select a process from the highest priority non-empty queue
         if (currentProcess == -1){
 
             for (int q = 0; q < (int)queues.size(); q++){
@@ -462,18 +463,18 @@ Timeline FB2i(const vector<Process>& processes, int endTime){
             }
         }
 
-        // law mafish process ready el CPU hayefdal idle
+        // if no process is ready, the cpu stays idle
         if (currentProcess == -1){
             continue;
         }
 
-        // el process teshtghl one time unit
+        // execute the selected process for one time unit
         timeline[currentTime] = currentProcess;
 
         remaining[currentProcess]--;
         timeInQueue++;
 
-        // law el process khalaset
+        // if the process finishes release the cpu and reset the queue time
         if (remaining[currentProcess] == 0){
             currentProcess = -1;
             timeInQueue = 0;
@@ -486,17 +487,18 @@ Timeline FB2i(const vector<Process>& processes, int endTime){
 
 Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
 
+    // create a timeline and initialize all time slots as idle
     Timeline timeline(endTime, -1);
     int n = processes.size();
 
-    // nkhzn el priority el haleya le kol process
+    // store the current priority of each process
     vector<int> priority(n);
 
     for (int i = 0; i < n; i++){
         priority[i] = processes[i].priority;
     }
 
-    // el processes eli mestaneya tdkhol el CPU
+    // store the processes waiting for the cpu
     vector<int> ready;
 
     int nextArrival = 0;
@@ -505,7 +507,7 @@ Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
 
     while (currentTime < endTime){
 
-        // ndkhl el processes eli weslet
+        // add all newly arrived processes to the ready list
         while (nextArrival < n &&
                processes[nextArrival].arrivalTime <= currentTime){
 
@@ -513,17 +515,17 @@ Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
             nextArrival++;
         }
 
-        // nrg3 priority el current process lel initial priority
+        // reset the current process priority to its initial priority
         if (currentProcess != -1){
             priority[currentProcess] = processes[currentProcess].priority;
         }
 
-        // n3ly priority kol el processes eli fel ready list
+        // increase the priority of all waiting processes by one
         for (int i = 0; i < (int)ready.size(); i++){
             priority[ready[i]]++;
         }
 
-        // ndwr 3ala a3la priority fel ready list
+        // find the waiting process with the highest priority
         int selectedProcess = -1;
         int selectedPosition = -1;
 
@@ -539,8 +541,8 @@ Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
             }
         }
 
-        // law current priority a3la yefdal howa
-        // law el priority equal el ready process takhod el dor(round robin)
+        // keep the current process if its priority is higher than the waiting processes
+        // if priorities are equal then the waiting process gets the cpu turn (round robin)
         if (currentProcess != -1 &&
             (selectedProcess == -1 ||
              priority[currentProcess] > priority[selectedProcess])){
@@ -549,27 +551,27 @@ Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
             selectedPosition = -1;
         }
 
-        // law mafish ay process ready nestana el arrival eli ba3do
+        // if no process is ready, move to the next time unit
         if (selectedProcess == -1){
             currentTime++;
             continue;
         }
 
-        // law process gdeeda hatestelem el CPU
+        // if a different process is selected switch the running process
         if (selectedProcess != currentProcess){
 
-            // Neraga3 el current lel ready list
+            // return the previous process to the ready list
             if (currentProcess != -1){
                 ready.push_back(currentProcess);
             }
 
-            // asheel el process el ekhtarnaha men el ready list
+            // remove the selected process from the ready list
             ready.erase(ready.begin() + selectedPosition);
 
             currentProcess = selectedProcess;
         }
 
-        // el process takhod el CPU le quantum wahed
+        // run the selected process for the given quantum
         int timeToRun = quantum;
 
         if (timeToRun <= 0){
@@ -583,7 +585,7 @@ Timeline Aging(const vector<Process>& processes, int quantum, int endTime){
             currentTime++;
             timeToRun--;
 
-            // Ndkhl ay process weslet wa2t el execution
+            // add any processes that arrive while the current process is running
             while (nextArrival < n &&
                    processes[nextArrival].arrivalTime <= currentTime){
 
