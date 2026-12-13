@@ -6,7 +6,7 @@
 
 using namespace std;
 
-// Information about each process
+// information about each process
 struct Process {
     string name;
     int arrivalTime;
@@ -14,7 +14,7 @@ struct Process {
     int priority;
 };
 
-// Each timeline entry represents the process running at that time.
+// each timeline entry represents the process running at that time.
 // -1 means the CPU is idle.
 using Timeline = vector<int>;
 
